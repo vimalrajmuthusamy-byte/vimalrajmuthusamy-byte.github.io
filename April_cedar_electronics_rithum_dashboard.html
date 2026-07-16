@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cedar Electronics · Retail Media Dashboard · Powered by Rithum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ── RITHUM BRAND TOKENS ── */
+:root {
+  --rithum-teal:   #00B5A5;
+  --rithum-teal2:  #009E90;
+  --rithum-navy:   #0A1628;
+  --rithum-navy2:  #0F1F3D;
+  --rithum-slate:  #1A2B4A;
+  --rithum-mid:    #243552;
+  --rithum-border: rgba(0,181,165,0.18);
+  --rithum-glow:   rgba(0,181,165,0.08);
+
+  --white:   #FFFFFF;
+  --text:    #E8EDF5;
+  --muted:   #7E90A8;
+  --faint:   rgba(255,255,255,0.05);
+
+  --green:   #00C9A7;
+  --amber:   #F5A623;
+  --red:     #E05252;
+  --blue:    #4A8FE7;
+
+  --font: 'Inter', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--rithum-navy);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(10,22,40,0.97);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--rithum-border);
+  display: flex; align-items: center; gap: 0;
+  height: 58px; padding: 0 28px;
+}
+.topbar-logo {
+  display: flex; align-items: center; gap: 10px;
+  margin-right: 36px; flex-shrink: 0;
+}
+.rithum-wordmark {
+  display: flex; align-items: center; gap: 0;
+}
+.rithum-icon {
+  width: 28px; height: 28px;
+  background: var(--rithum-teal);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  margin-right: 8px; flex-shrink: 0;
+}
+.rithum-icon svg { width: 18px; height: 18px; }
+.rithum-name {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--white);
+  letter-spacing: -0.03em;
+}
+.rithum-name span { color: var(--rithum-teal); }
+.client-sep {
+  width: 1px; height: 20px;
+  background: rgba(255,255,255,0.15);
+  margin: 0 16px;
+}
+.client-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nav {
+  display: flex; gap: 2px; flex: 1;
+}
+.nav-btn {
+  padding: 7px 14px;
+  font-size: 0.78rem; font-weight: 500;
+  color: var(--muted);
+  background: none; border: none;
+  border-radius: 6px; cursor: pointer;
+  transition: all .18s; white-space: nowrap;
+  font-family: var(--font);
+  letter-spacing: 0.01em;
+}
+.nav-btn:hover { color: var(--text); background: var(--faint); }
+.nav-btn.active { color: var(--rithum-teal); background: var(--rithum-glow); }
+
+.topbar-right {
+  display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+}
+.period-chip {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  background: var(--faint);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 4px 10px; border-radius: 20px;
+  letter-spacing: 0.05em;
+}
+.live-dot {
+  width: 8px; height: 8px;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 6px var(--green);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity: 1; } 50% { opacity: .4; }
+}
+
+/* ── MAIN ── */
+.main { max-width: 1440px; margin: 0 auto; padding: 28px 28px 48px; }
+
+/* ── PAGES ── */
+.page { display: none; animation: fadeIn .35s ease; }
+.page.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-header { margin-bottom: 24px; }
+.page-title {
+  font-size: 1.6rem; font-weight: 800;
+  color: var(--white); letter-spacing: -0.03em;
+  line-height: 1.2; margin-bottom: 3px;
+}
+.page-sub {
+  font-size: 0.78rem; color: var(--muted);
+  letter-spacing: 0.01em;
+}
+
+/* ── KPI STRIP ── */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 12px; margin-bottom: 20px;
+}
+.kpi {
+  background: var(--rithum-slate);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 10px;
+  padding: 18px 18px 14px;
+  position: relative; overflow: hidden;
+  transition: border-color .2s, transform .15s;
+}
+.kpi:hover { border-color: var(--rithum-border); transform: translateY(-2px); }
+.kpi::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--rithum-teal), transparent);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .3s;
+}
+.kpi:hover::after { transform: scaleX(1); }
+.kpi-label {
+  font-size: 0.68rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--muted); margin-bottom: 8px;
+}
+.kpi-val {
+  font-size: 1.7rem; font-weight: 800;
+  line-height: 1; color: var(--white);
+  letter-spacing: -0.03em;
+}
+.kpi-val.teal { color: var(--rithum-teal); }
+.kpi-val.green { color: var(--green); }
+.kpi-val.amber { color: var(--amber); }
+.kpi-val.red { color: var(--red); }
+.kpi-note { font-size: 0.68rem; color: var(--muted); margin-top: 5px; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--rithum-slate);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 12px; padding: 20px 22px;
+}
+.card-head {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-size: 0.72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--muted);
+}
+.card-accent {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+}
+.ca-teal { background: var(--rithum-teal); }
+.ca-green { background: var(--green); }
+.ca-amber { background: var(--amber); }
+.ca-red { background: var(--red); }
+.ca-blue { background: var(--blue); }
+
+/* ── GRIDS ── */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.g12 { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; margin-bottom: 16px; }
+.g21 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+.g-full { margin-bottom: 16px; }
+
+/* ── TABLE ── */
+.tbl-wrap { overflow-x: auto; max-height: 400px; overflow-y: auto; }
+.tbl-wrap::-webkit-scrollbar { width: 4px; height: 4px; }
+.tbl-wrap::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.79rem; }
+th {
+  position: sticky; top: 0;
+  padding: 9px 11px; text-align: left;
+  font-size: 0.67rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--muted);
+  background: var(--rithum-slate);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  cursor: pointer; white-space: nowrap;
+}
+th:hover { color: var(--text); }
+td {
+  padding: 9px 11px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  white-space: nowrap;
+}
+tr:hover td { background: rgba(0,181,165,0.04); }
+.num { text-align: right; font-family: var(--mono); font-size: 0.75rem; }
+.rh { color: var(--green); font-weight: 700; }
+.rm { color: var(--amber); font-weight: 700; }
+.rl { color: var(--red); font-weight: 700; }
+
+/* ── BADGES ── */
+.badge {
+  display: inline-block;
+  padding: 2px 7px; border-radius: 4px;
+  font-size: 0.63rem; font-weight: 700; letter-spacing: 0.05em;
+}
+.b-sp { background: rgba(74,143,231,0.2); color: var(--blue); }
+.b-sb { background: rgba(245,166,35,0.18); color: var(--amber); }
+.b-sd { background: rgba(0,181,165,0.18); color: var(--rithum-teal); }
+
+/* ── FILTER BAR ── */
+.filter-bar {
+  display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;
+}
+.filter-bar input, .filter-bar select {
+  background: var(--rithum-mid);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--text);
+  padding: 8px 12px; border-radius: 7px;
+  font-size: 0.78rem; font-family: var(--font);
+  outline: none; transition: border-color .2s;
+}
+.filter-bar input:focus, .filter-bar select:focus { border-color: var(--rithum-teal); }
+.filter-bar input { flex: 1; min-width: 200px; }
+.filter-bar select option { background: var(--rithum-navy2); }
+
+/* ── INSIGHT PANEL ── */
+.insight-panel {
+  background: linear-gradient(135deg, rgba(0,181,165,0.1) 0%, rgba(0,181,165,0.04) 100%);
+  border: 1px solid rgba(0,181,165,0.25);
+  border-radius: 10px;
+  padding: 18px 22px; margin-bottom: 16px;
+}
+.insight-panel-title {
+  font-size: 0.67rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--rithum-teal); margin-bottom: 12px;
+}
+.insight-row {
+  display: flex; gap: 10px; margin-bottom: 8px;
+  font-size: 0.8rem; line-height: 1.45; color: var(--text);
+}
+.insight-row:last-child { margin-bottom: 0; }
+.insight-icon { flex-shrink: 0; }
+
+/* ── FUNNEL BARS ── */
+.funnel-item { margin-bottom: 18px; }
+.funnel-lbl {
+  display: flex; justify-content: space-between;
+  font-size: 0.78rem; margin-bottom: 5px;
+}
+.funnel-lbl span:first-child { color: var(--muted); font-weight: 500; }
+.funnel-lbl span:last-child { font-family: var(--mono); font-size: 0.74rem; }
+.funnel-track {
+  height: 10px; background: var(--rithum-mid);
+  border-radius: 5px; overflow: hidden;
+}
+.funnel-fill { height: 100%; border-radius: 5px; }
+
+/* ── PACING ── */
+.pacing-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.pacing-row:last-child { border-bottom: none; }
+.pacing-name { font-size: 0.78rem; flex: 1; color: var(--text); }
+.pacing-roas { font-family: var(--mono); font-size: 0.74rem; font-weight: 700; min-width: 50px; text-align: right; }
+.pacing-status {
+  font-size: 0.63rem; font-weight: 700;
+  padding: 3px 8px; border-radius: 4px;
+  min-width: 90px; text-align: center;
+}
+.ps-on { background: rgba(0,201,167,0.15); color: var(--green); }
+.ps-watch { background: rgba(245,166,35,0.15); color: var(--amber); }
+.ps-low { background: rgba(224,82,82,0.15); color: var(--red); }
+
+/* ── PORT BARS ── */
+.port-bar-row {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 10px;
+}
+.port-bar-name { font-size: 0.73rem; width: 185px; flex-shrink: 0; line-height: 1.35; color: var(--text); }
+.port-bar-track { flex: 1; height: 7px; background: var(--rithum-mid); border-radius: 4px; overflow: hidden; }
+.port-bar-fill { height: 100%; border-radius: 4px; }
+.port-bar-val { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); min-width: 80px; text-align: right; }
+
+/* ── REC CARDS ── */
+.rec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+.rec-card {
+  background: var(--rithum-mid);
+  border-radius: 10px; padding: 18px;
+  border-left: 3px solid var(--rithum-teal);
+}
+.rc-green { border-left-color: var(--green); }
+.rc-red { border-left-color: var(--red); }
+.rc-amber { border-left-color: var(--amber); }
+.rec-card h4 { font-size: 0.8rem; font-weight: 700; margin-bottom: 10px; color: var(--white); }
+.rec-card ul { list-style: none; }
+.rec-card li {
+  font-size: 0.75rem; color: var(--muted);
+  padding: 3px 0 3px 14px;
+  position: relative; line-height: 1.5;
+}
+.rec-card li::before { content: '→'; position: absolute; left: 0; color: var(--rithum-teal); }
+.rc-green li::before { color: var(--green); }
+.rc-red li::before { color: var(--red); }
+.rc-amber li::before { color: var(--amber); }
+
+/* ── CODE BLOCK ── */
+.code-block {
+  background: var(--rithum-navy2);
+  border: 1px solid rgba(0,181,165,0.15);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--rithum-teal);
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+/* ── FOOTER ── */
+.dash-footer {
+  text-align: center;
+  padding: 24px 0 8px;
+  font-size: 0.68rem;
+  color: var(--muted);
+  border-top: 1px solid rgba(255,255,255,0.05);
+  margin-top: 32px;
+}
+.dash-footer strong { color: var(--rithum-teal); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .g2,.g3,.g12,.g21,.rec-grid { grid-template-columns: 1fr; }
+  .main { padding: 20px 14px 40px; }
+  .topbar { padding: 0 14px; }
+  .kpi-row { grid-template-columns: repeat(2,1fr); }
+  .nav-btn { padding: 6px 10px; font-size: 0.72rem; }
+  .client-sep, .client-name { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ TOPBAR ══ -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="rithum-icon">
+      <!-- Rithum-style "R" mark -->
+      <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 3h7a3.5 3.5 0 010 7H3V3z" fill="white" fill-opacity="0.9"/>
+        <path d="M3 10h4l4 5H7L3 10z" fill="white" fill-opacity="0.7"/>
+      </svg>
+    </div>
+    <span class="rithum-name">Ri<span>thum</span></span>
+    <div class="client-sep"></div>
+    <span class="client-name">Cedar Electronics</span>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="go('executive',this)">Executive</button>
+    <button class="nav-btn" onclick="go('campaigns',this)">Campaigns</button>
+    <button class="nav-btn" onclick="go('keywords',this)">Keywords</button>
+    <button class="nav-btn" onclick="go('products',this)">Products</button>
+    <button class="nav-btn" onclick="go('funnel',this)">Funnel</button>
+    <button class="nav-btn" onclick="go('pacing',this)">Pacing</button>
+    <button class="nav-btn" onclick="go('insights',this)">Insights</button>
+    <button class="nav-btn" onclick="go('powerbi',this)">Power BI Guide</button>
+  </nav>
+
+  <div class="topbar-right">
+    <div class="period-chip">Apr 2026 · Amazon CA</div>
+    <div class="live-dot" title="Live data"></div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- PAGE 1 · EXECUTIVE SUMMARY -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<div id="page-executive" class="page active">
+  <div class="page-header">
+    <div class="page-title">Executive Summary</div>
+    <div class="page-sub">Cedar Electronics · All campaigns · April 2026 performance snapshot</div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">Total Revenue</div>
+      <div class="kpi-val green">$1.38M</div>
+      <div class="kpi-note">SP + SB + SD combined</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Ad Spend</div>
+      <div class="kpi-val teal">$107.6K</div>
+      <div class="kpi-note">All campaign types</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Overall ROAS</div>
+      <div class="kpi-val amber">12.84×</div>
+      <div class="kpi-note">Rev per $1 of spend</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Impressions</div>
+      <div class="kpi-val">16.89M</div>
+      <div class="kpi-note">Total ad impressions</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Clicks</div>
+      <div class="kpi-val">110.2K</div>
+      <div class="kpi-note">CTR: 0.65%</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Purchases</div>
+      <div class="kpi-val">8,857</div>
+      <div class="kpi-note">CVR: 8.04%</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Avg CPC</div>
+      <div class="kpi-val">$0.98</div>
+      <div class="kpi-note">Blended all types</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Overall ACOS</div>
+      <div class="kpi-val">7.79%</div>
+      <div class="kpi-note">Target &lt; 15%</div>
+    </div>
+  </div>
+
+  <div class="insight-panel">
+    <div class="insight-panel-title">⚡ Rithum Intelligence — April 2026 Account Highlights</div>
+    <div class="insight-row"><span class="insight-icon">🏆</span><span><strong>Escort Radar Detectors</strong> is the star portfolio with 39.3× ROAS generating $397K on $10.1K spend — immediate scaling opportunity with incremental budget.</span></div>
+    <div class="insight-row"><span class="insight-icon">⚠️</span><span><strong>Cobra Two-Way Radios (GMRS & LMR)</strong> are significantly under-performing at 3.29× and 2.37× ROAS — $8K combined spend at risk. Bid reduction and negative keyword additions recommended immediately.</span></div>
+    <div class="insight-row"><span class="insight-icon">💡</span><span><strong>999 search terms</strong> have non-zero spend with zero sales. Adding these as negatives could recover an estimated $2,000+ in monthly wasted ad spend.</span></div>
+    <div class="insight-row"><span class="insight-icon">📈</span><span><strong>SP campaigns</strong> dominate at $1.16M revenue (84% share) with 14.4× ROAS. SB (brand) campaigns contribute 14% at 8.7× ROAS — both viable growth levers.</span></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-teal"></div><div class="card-title">Revenue by Campaign Type</div></div>
+      <canvas id="c-typeRev" height="220"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-green"></div><div class="card-title">ROAS by Campaign Type</div></div>
+      <canvas id="c-typeROAS" height="220"></canvas>
+    </div>
+  </div>
+
+  <div class="g21">
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-amber"></div><div class="card-title">Portfolio Revenue vs Spend</div></div>
+      <canvas id="c-portBar" height="240"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-teal"></div><div class="card-title">Spend Share by Type</div></div>
+      <canvas id="c-spendDonut" height="240"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- PAGE 2 · CAMPAIGNS -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<div id="page-campaigns" class="page">
+  <div class="page-header">
+    <div class="page-title">Campaign Performance</div>
+    <div class="page-sub">Individual campaign analysis with efficiency segmentation · Click headers to sort</div>
+  </div>
+
+  <div class="filter-bar">
+    <input type="text" id="campQ" oninput="filterCamp()" placeholder="🔍  Search campaigns…">
+    <select id="campType" onchange="filterCamp()">
+      <option value="">All Types</option>
+      <option value="SP">Sponsored Products (SP)</option>
+      <option value="SB">Sponsored Brands (SB2)</option>
+      <option value="SD">Sponsored Display (SD)</option>
+    </select>
+    <select id="campROAS" onchange="filterCamp()">
+      <option value="">All ROAS</option>
+      <option value="high">High ROAS (≥20×)</option>
+      <option value="med">Medium (5–20×)</option>
+      <option value="low">Low ROAS (&lt;5×)</option>
+    </select>
+  </div>
+
+  <div class="g2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-blue"></div><div class="card-title">Top 12 Campaigns by Revenue</div></div>
+      <canvas id="c-campRev" height="290"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-teal"></div><div class="card-title">Spend vs ROAS Bubble — size = Purchases</div></div>
+      <canvas id="c-bubble" height="290"></canvas>
+    </div>
+  </div>
+
+  <div class="card g-full">
+    <div class="card-head"><div class="card-accent ca-teal"></div><div class="card-title">All Campaigns</div></div>
+    <div class="tbl-wrap">
+      <table id="campTable">
+        <thead><tr>
+          <th onclick="sortT('campTable',0)">Campaign ↕</th>
+          <th onclick="sortT('campTable',1)">Type</th>
+          <th class="num" onclick="sortT('campTable',2)">Spend ↕</th>
+          <th class="num" onclick="sortT('campTable',3)">Revenue ↕</th>
+          <th class="num" onclick="sortT('campTable',4)">ROAS ↕</th>
+          <th class="num" onclick="sortT('campTable',5)">CTR ↕</th>
+          <th class="num" onclick="sortT('campTable',6)">CPC ↕</th>
+          <th class="num" onclick="sortT('campTable',7)">Orders ↕</th>
+          <th class="num" onclick="sortT('campTable',8)">Budget ↕</th>
+        </tr></thead>
+        <tbody id="campBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- PAGE 3 · KEYWORDS -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<div id="page-keywords" class="page">
+  <div class="page-header">
+    <div class="page-title">Keyword & Search Term Analysis</div>
+    <div class="page-sub">SP + SB search terms · Revenue drivers and waste identification</div>
+  </div>
+
+  <div class="kpi-row" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi">
+      <div class="kpi-label">High-ROAS Terms (≥20×)</div>
+      <div class="kpi-val green">2,131</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Zero-Sale Terms</div>
+      <div class="kpi-val red">999</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Best Single-Term ROAS</div>
+      <div class="kpi-val amber">149×</div>
+      <div class="kpi-note">escort redline 360c</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Top-Term Revenue</div>
+      <div class="kpi-val teal">$43.5K</div>
+      <div class="kpi-note">"cb radio" (SP)</div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-green"></div><div class="card-title">Top Revenue Search Terms</div></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Search Term</th><th>Type</th>
+            <th class="num">Revenue</th>
+            <th class="num">ROAS</th>
+            <th class="num">Spend</th>
+          </tr></thead>
+          <tbody id="topTermsBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-red"></div><div class="card-title">Top Waste Terms — $0 Sales</div></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Search Term</th><th>Type</th>
+            <th class="num">Wasted Spend</th>
+            <th class="num">Clicks</th>
+          </tr></thead>
+          <tbody id="wasteTermsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2" style="margin-top:16px">
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-green"></div><div class="card-title">Top Terms by Revenue</div></div>
+      <canvas id="c-termRev" height="270"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-red"></div><div class="card-title">Top Waste by Spend</div></div>
+      <canvas id="c-wasteSpend" height="270"></canvas>
+    </div>
+  </div>
+
+  <div class="insight-panel" style="margin-top:16px">
+    <div class="insight-panel-title">💡 Rithum Keyword Optimization Recommendations</div>
+    <div class="insight-row"><span class="insight-icon">🚫</span><span>Immediately add as negatives: <strong>"police radar detector", "gmrs radio", "long range walkie talkies", "car inverter", "dash camera"</strong> — high click volume, zero sales. Estimated monthly saving: $400+.</span></div>
+    <div class="insight-row"><span class="insight-icon">📈</span><span><strong>"escort redline 360c"</strong> achieves 149× ROAS at just $138 spend — increase bids by 50–75% and add Exact match to capture more volume before competitors move in.</span></div>
+    <div class="insight-row"><span class="insight-icon">🎯</span><span><strong>"cobra 29 ltd classic cb radio"</strong> at 80× ROAS: add Exact match with a raised bid ceiling and enable phrase match variants to expand coverage.</span></div>
+    <div class="insight-row"><span class="insight-icon">💰</span><span><strong>"cb radio"</strong> and <strong>"radar detector"</strong> together drive $115K+ in revenue. Ensure daily budgets are uncapped and dayparting is off during peak conversion windows (evenings, weekends).</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- PAGE 4 · PRODUCTS -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<div id="page-products" class="page">
+  <div class="page-header">
+    <div class="page-title">Product Performance</div>
+    <div class="page-sub">ASIN-level analytics · Sales, ROAS, and conversion efficiency</div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-teal"></div><div class="card-title">Top ASINs by Revenue</div></div>
+      <canvas id="c-prodRev" height="310"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-amber"></div><div class="card-title">Top ASINs by ROAS</div></div>
+      <canvas id="c-prodROAS" height="310"></canvas>
+    </div>
+  </div>
+
+  <div class="card g-full" style="margin-top:16px">
+    <div class="card-head"><div class="card-accent ca-blue"></div><div class="card-title">Product Table — All ASINs</div></div>
+    <div class="tbl-wrap">
+      <table id="prodTable">
+        <thead><tr>
+          <th onclick="sortT('prodTable',0)">ASIN ↕</th>
+          <th class="num" onclick="sortT('prodTable',1)">Revenue ↕</th>
+          <th class="num" onclick="sortT('prodTable',2)">ROAS ↕</th>
+          <th class="num" onclick="sortT('prodTable',3)">Spend ↕</th>
+          <th class="num" onclick="sortT('prodTable',4)">Orders ↕</th>
+          <th class="num" onclick="sortT('prodTable',5)">CVR ↕</th>
+          <th class="num" onclick="sortT('prodTable',6)">Impressions ↕</th>
+          <th class="num" onclick="sortT('prodTable',7)">Clicks ↕</th>
+          <th class="num" onclick="sortT('prodTable',8)">ACOS ↕</th>
+        </tr></thead>
+        <tbody id="prodBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- PAGE 5 · FUNNEL -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<div id="page-funnel" class="page">
+  <div class="page-header">
+    <div class="page-title">Funnel Analysis</div>
+    <div class="page-sub">Impressions → Clicks → Purchases conversion waterfall</div>
+  </div>
+
+  <div class="kpi-row" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+    <div class="kpi">
+      <div class="kpi-label">Click-Through Rate</div>
+      <div class="kpi-val amber">0.65%</div>
+      <div class="kpi-note">110.2K clicks / 16.9M impressions</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Conversion Rate</div>
+      <div class="kpi-val green">8.04%</div>
+      <div class="kpi-note">8,857 orders / 110.2K clicks</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Full-Funnel Rate</div>
+      <div class="kpi-val teal">0.052%</div>
+      <div class="kpi-note">Impressions → Purchase</div>
+    </div>
+  </div>
+
+  <div class="g21">
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-teal"></div><div class="card-title">Conversion Funnel</div></div>
+      <div style="padding: 12px 0;">
+        <div class="funnel-item">
+          <div class="funnel-lbl"><span>Impressions</span><span>16,889,239</span></div>
+          <div class="funnel-track"><div class="funnel-fill" style="width:100%;background:var(--blue)"></div></div>
+        </div>
+        <div class="funnel-item">
+          <div class="funnel-lbl"><span>Clicks</span><span>110,209 <span style="color:var(--muted)">· CTR 0.65%</span></span></div>
+          <div class="funnel-track"><div class="funnel-fill" style="width:25%;background:var(--rithum-teal)"></div></div>
+        </div>
+        <div class="funnel-item">
+          <div class="funnel-lbl"><span>Purchases</span><span>8,857 <span style="color:var(--muted)">· CVR 8.04%</span></span></div>
+          <div class="funnel-track"><div class="funnel-fill" style="width:12%;background:var(--green)"></div></div>
+        </div>
+        <div class="funnel-item" style="margin-bottom:0">
+          <div class="funnel-lbl"><span>Revenue</span><span>$1,381,907</span></div>
+          <div class="funnel-track"><div class="funnel-fill" style="width:100%;background:var(--amber)"></div></div>
+        </div>
+      </div>
+      <div style="margin-top:24px">
+        <div class="card-head"><div class="card-accent ca-amber"></div><div class="card-title">Funnel Rates by Type</div></div>
+        <canvas id="c-funnelType" height="200"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-green"></div><div class="card-title">CVR by Portfolio</div></div>
+      <canvas id="c-portCVR" height="390"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- PAGE 6 · PACING -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<div id="page-pacing" class="page">
+  <div class="page-header">
+    <div class="page-title">Budget Pacing & Forecast</div>
+    <div class="page-sub">Portfolio efficiency vs target · April 2026 run-rate analysis</div>
+  </div>
+
+  <div class="insight-panel">
+    <div class="insight-panel-title">📐 Rithum Pacing Methodology</div>
+    <div class="insight-row"><span class="insight-icon">ℹ️</span><span>Pacing is benchmarked against ROAS efficiency thresholds: <strong style="color:var(--green)">On Track ≥10×</strong> · <strong style="color:var(--amber)">Watch 5–10×</strong> · <strong style="color:var(--red)">Under-performing &lt;5×</strong>. Projected figures extrapolate April actuals to a 30-day full month.</span></div>
+  </div>
+
+  <div class="kpi-row" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi">
+      <div class="kpi-label">Total Spend</div>
+      <div class="kpi-val teal">$107,632</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Revenue</div>
+      <div class="kpi-val green">$1,381,907</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Daily Avg Spend</div>
+      <div class="kpi-val">$3,588</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Daily Avg Revenue</div>
+      <div class="kpi-val amber">$46,064</div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-teal"></div><div class="card-title">Portfolio Pacing Status</div></div>
+      <div id="pacingList"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-amber"></div><div class="card-title">ROAS Efficiency Ranking</div></div>
+      <canvas id="c-pacingROAS" height="330"></canvas>
+    </div>
+  </div>
+
+  <div class="card g-full" style="margin-top:16px">
+    <div class="card-head"><div class="card-accent ca-blue"></div><div class="card-title">Spend vs Revenue — Portfolio Efficiency Bubble</div></div>
+    <canvas id="c-pacingBubble" height="280"></canvas>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- PAGE 7 · INSIGHTS -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<div id="page-insights" class="page">
+  <div class="page-header">
+    <div class="page-title">Insights & Recommendations</div>
+    <div class="page-sub">Rithum AI-powered optimization roadmap — May 2026 action plan</div>
+  </div>
+
+  <div class="rec-grid">
+    <div class="rec-card rc-green">
+      <h4>🚀 Scale These — High-ROAS Opportunities</h4>
+      <ul>
+        <li>Escort Radar Detectors (39.3× ROAS): increase budgets 30–40%, expand keyword coverage</li>
+        <li>Escort Store (50×): unlock branded store campaigns with higher impression bids</li>
+        <li>"escort redline 360c" search term: 149× ROAS — raise bid 50%, add Exact match</li>
+        <li>Escort + Cobra Radar Accessories (25.5×): add more PDP defense campaigns</li>
+        <li>CA | Escort | SP | PDP Defense: 84× ROAS — replicate tactic across Cobra portfolios</li>
+      </ul>
+    </div>
+    <div class="rec-card rc-red">
+      <h4>✂️ Reduce — Budget Drains</h4>
+      <ul>
+        <li>Cobra Two-Way GMRS (3.29× ROAS): cut bids 25%, add negatives, pause weak ad groups</li>
+        <li>Cobra Two-Way LMR (2.37× ROAS): consider pausing or restructuring campaigns entirely</li>
+        <li>999 zero-sale search terms: add as negatives in bulk — estimated $2,000+ monthly saving</li>
+        <li>"police radar detector" — search intent mismatch, add as exact negative immediately</li>
+        <li>Cobra FRS (4.79×): below target; reduce bids on broad/auto campaigns, shift to exact</li>
+      </ul>
+    </div>
+    <div class="rec-card">
+      <h4>📊 Revenue Drivers</h4>
+      <ul>
+        <li>SP campaigns: $1.16M (84% of revenue) — primary growth engine, protect budgets</li>
+        <li>Escort Radar Detectors: $397K (29% of account revenue) from just 10 campaigns</li>
+        <li>Cobra CB Radios: $338K from 12.02× ROAS — high-volume, reliable performer</li>
+        <li>B0BVGTZCLB (top ASIN): $205K revenue, 16.4× ROAS — allocate more to this product</li>
+        <li>PDP Defense campaigns consistently outperform Auto and Broad targeting types</li>
+      </ul>
+    </div>
+    <div class="rec-card rc-amber">
+      <h4>⚡ Quick Wins — This Week</h4>
+      <ul>
+        <li>Bulk upload 999 zero-sale search terms as negatives (download from Rithum portal)</li>
+        <li>Raise Escort Redline 360c Exact match bids by 50% — currently under-bidding</li>
+        <li>Clone top SP campaign structure to SD retargeting for cart-abandoner recovery</li>
+        <li>Enable Sponsored Brand Video for Cobra CB Radios — untapped upper-funnel tactic</li>
+        <li>Increase Cobra Radar Detectors budget by $500/day — 17.5× ROAS with headroom</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card g-full">
+    <div class="card-head"><div class="card-accent ca-teal"></div><div class="card-title">Portfolio Quadrant — Revenue vs ROAS (Bubble = Orders)</div></div>
+    <canvas id="c-quadrant" height="320"></canvas>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- PAGE 8 · POWER BI GUIDE -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<div id="page-powerbi" class="page">
+  <div class="page-header">
+    <div class="page-title">Power BI Build Guide</div>
+    <div class="page-sub">Complete step-by-step instructions · DAX measures · M code · Data model</div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-teal"></div><div class="card-title">Step 1 · Data Model (Star Schema)</div></div>
+      <div style="font-size:0.78rem;line-height:1.7;color:var(--text)">
+        <p style="margin-bottom:8px;color:var(--muted)">Create these tables in Power Query:</p>
+        <p>📋 <strong>Fact_Campaigns</strong> — Campaign data (spend, revenue, clicks, etc.)</p>
+        <p>📋 <strong>Fact_SearchTerms</strong> — SP + SB search term reports (merged)</p>
+        <p>📋 <strong>Fact_Products</strong> — Product data (ASIN-level)</p>
+        <p>📅 <strong>Dim_Date</strong> — Auto-generated calendar table (DAX)</p>
+        <p>🏷️ <strong>Dim_Portfolio</strong> — Distinct portfolios with budget mapping</p>
+        <p>🏷️ <strong>Dim_CampaignType</strong> — SP / SB / SD lookup</p>
+        <br>
+        <p style="color:var(--muted)"><strong>Relationships (One-to-Many):</strong></p>
+        <p>Dim_Portfolio[Portfolio] → Fact_Campaigns[Portfolio name]</p>
+        <p>Dim_Date[Date] → Fact_Campaigns[Campaign start date]</p>
+        <p>Dim_CampaignType[Type] → Fact_Campaigns[Type]</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-amber"></div><div class="card-title">Step 2 · Power Query M Code (Campaign Sheet)</div></div>
+      <div class="code-block">let
+  Source = Excel.Workbook(
+    File.Contents("Cedar_Electronics.xlsx"),
+    null, true),
+  CampSheet = Source{[Name="Campaign data"]}[Data],
+  Promoted = Table.PromoteHeaders(CampSheet, 
+    [PromoteAllScalars=true]),
+  Types = Table.TransformColumnTypes(Promoted,{
+    {"Total cost", type number},
+    {"Sales", type number},
+    {"Impressions", Int64.Type},
+    {"Clicks", Int64.Type},
+    {"Purchases", Int64.Type},
+    {"Campaign budget amount", type number},
+    {"ROAS", type number},
+    {"CTR", type number},
+    {"CPC", type number}
+  }),
+  NoNulls = Table.ReplaceValue(Types,
+    null, 0, Replacer.ReplaceValue,
+    {"Total cost","Sales","Clicks",
+     "Impressions","Purchases"})
+in
+  NoNulls</div>
+    </div>
+  </div>
+
+  <div class="g2" style="margin-top:16px">
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-blue"></div><div class="card-title">Step 3 · DAX Date Table</div></div>
+      <div class="code-block">Dim_Date =
+ADDCOLUMNS(
+  CALENDAR(
+    DATE(2023,1,1),
+    TODAY()
+  ),
+  "Year",         YEAR([Date]),
+  "Month Name",   FORMAT([Date], "MMM YYYY"),
+  "Month Num",    MONTH([Date]),
+  "Quarter",      "Q" & FORMAT([Date], "Q"),
+  "Week",         WEEKNUM([Date]),
+  "Day of Week",  FORMAT([Date], "ddd"),
+  "Is Weekday",   IF(WEEKDAY([Date],2)<=5,1,0)
+)</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-green"></div><div class="card-title">Step 4 · Core DAX Measures</div></div>
+      <div class="code-block">-- Core Metrics
+Total Spend    = SUM(Fact_Campaigns[Total cost])
+Total Revenue  = SUM(Fact_Campaigns[Sales])
+Total Clicks   = SUM(Fact_Campaigns[Clicks])
+Total Imps     = SUM(Fact_Campaigns[Impressions])
+Total Orders   = SUM(Fact_Campaigns[Purchases])
+Total Budget   = SUM(Fact_Campaigns[Campaign budget amount])
+
+-- Ratios
+ROAS = DIVIDE([Total Revenue], [Total Spend])
+CTR  = DIVIDE([Total Clicks],  [Total Imps])
+CPC  = DIVIDE([Total Spend],   [Total Clicks])
+CVR  = DIVIDE([Total Orders],  [Total Clicks])
+ACOS = DIVIDE([Total Spend],   [Total Revenue])
+
+-- Pacing
+Days Passed    = DAY(TODAY())
+Total Days     = DAY(EOMONTH(TODAY(), 0))
+Proj Spend     = DIVIDE([Total Spend],[Days Passed])
+                 * [Total Days]
+Proj Revenue   = DIVIDE([Total Revenue],[Days Passed])
+                 * [Total Days]
+Budget Pacing% = DIVIDE(
+  DIVIDE([Total Spend],[Total Budget]),
+  DIVIDE([Days Passed],[Total Days])
+) * 100</div>
+    </div>
+  </div>
+
+  <div class="g2" style="margin-top:16px">
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-red"></div><div class="card-title">Step 5 · Advanced DAX (Insights)</div></div>
+      <div class="code-block">-- ROAS Segment Flag
+ROAS Segment =
+SWITCH(TRUE(),
+  [ROAS] >= 20, "🟢 High ROAS",
+  [ROAS] >= 10, "🟡 Medium ROAS",
+  [ROAS] >= 5,  "🟠 Watch",
+               "🔴 Low ROAS"
+)
+
+-- Waste Spend (Search Terms)
+Waste Spend =
+CALCULATE(
+  SUM(Fact_SearchTerms[Spend]),
+  Fact_SearchTerms[Sales] = 0
+)
+
+-- New to Brand %
+NTB Rate =
+DIVIDE(
+  SUM(Fact_Campaigns[Purchases (new to brand)]),
+  [Total Orders]
+)
+
+-- Long-Term ROAS
+LT ROAS =
+DIVIDE(
+  SUM(Fact_Campaigns[Long-term sales]),
+  [Total Spend]
+)</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-accent ca-teal"></div><div class="card-title">Step 6 · Page Layout & Visuals</div></div>
+      <div style="font-size:0.76rem;line-height:1.8;color:var(--text)">
+        <p style="color:var(--rithum-teal);font-weight:700;margin-bottom:6px">Page 1 · Executive Summary</p>
+        <p>• 6 KPI Cards (top row, fixed height 90px)</p>
+        <p>• Clustered Bar: Revenue by Type</p>
+        <p>• Line Chart: ROAS by Portfolio</p>
+        <p>• Smart Narrative visual for auto-insights</p>
+        <br>
+        <p style="color:var(--rithum-teal);font-weight:700;margin-bottom:6px">Page 2 · Campaign Performance</p>
+        <p>• Matrix Table (Campaign | Spend | Revenue | ROAS)</p>
+        <p>• Bar Chart: Top 10 Campaigns by Revenue</p>
+        <p>• Scatter Chart: Spend vs ROAS (size = Purchases)</p>
+        <br>
+        <p style="color:var(--rithum-teal);font-weight:700;margin-bottom:6px">Page 3 · Search Terms</p>
+        <p>• Table with conditional formatting (ROAS column)</p>
+        <p>• Slicer: Match Type, Campaign Type</p>
+        <p>• Bar: Top 15 terms by Revenue</p>
+        <br>
+        <p style="color:var(--rithum-teal);font-weight:700;margin-bottom:6px">Design Theme</p>
+        <p>• Background: #0A1628 · Accent: #00B5A5</p>
+        <p>• Font: Segoe UI, size 10–14pt</p>
+        <p>• Conditional format: Green ≥20× ROAS, Red &lt;5×</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<div class="dash-footer">
+  Powered by <strong>Rithum</strong> · Cedar Electronics · Amazon Retail Media Intelligence · April 2026
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────
+const D = {
+  types: [
+    { t:'SP',  imp:11924725, clicks:84470, spend:80289.46, rev:1159582.81, orders:7296 },
+    { t:'SB2', imp:3361429,  clicks:19143, spend:22868.99, rev:199557.25,  orders:1301 },
+    { t:'SD',  imp:1603085,  clicks:6596,  spend:4473.31,  rev:22767.40,   orders:260  },
+  ],
+  portfolios: [
+    { n:'Escort Radar Detectors',      spend:10106.17, rev:397263.92, imp:1616281,  clicks:12061, orders:999,  roas:39.31, ctr:0.746, budget:485 },
+    { n:'Cobra CB Radios',             spend:28141.84, rev:338369.47, imp:3873647,  clicks:32756, orders:2336, roas:12.02, ctr:0.846, budget:1975 },
+    { n:'Cobra Radar Detectors',       spend:9051.98,  rev:158906.93, imp:773677,   clicks:10380, orders:1035, roas:17.55, ctr:1.342, budget:360 },
+    { n:'Cobra Two-Way FRS',           spend:28489.96, rev:136411.18, imp:4538538,  clicks:22019, orders:1323, roas:4.79,  ctr:0.485, budget:2250 },
+    { n:'Cobra Marine Radios',         spend:10960.45, rev:124041.04, imp:1434731,  clicks:10070, orders:865,  roas:11.32, ctr:0.702, budget:710 },
+    { n:'Radar Accessories',           spend:3389.07,  rev:86589.70,  imp:959207,   clicks:4618,  orders:1406, roas:25.55, ctr:0.481, budget:145 },
+    { n:'Escort Store',                spend:915.76,   rev:45850.03,  imp:308479,   clicks:1473,  orders:215,  roas:50.07, ctr:0.478, budget:110 },
+    { n:'Cobra Store',                 spend:2783.60,  rev:27998.00,  imp:639798,   clicks:4006,  orders:223,  roas:10.06, ctr:0.626, budget:110 },
+    { n:'Cobra Dash Cams',             spend:4197.03,  rev:27527.76,  imp:770331,   clicks:4250,  orders:228,  roas:6.56,  ctr:0.552, budget:465 },
+    { n:'Cobra Power Inverters',       spend:1592.83,  rev:15855.72,  imp:203119,   clicks:1738,  orders:91,   roas:9.95,  ctr:0.856, budget:320 },
+    { n:'Cobra Two-Way GMRS',          spend:3820.67,  rev:12570.79,  imp:1113711,  clicks:3806,  orders:102,  roas:3.29,  ctr:0.342, budget:325 },
+    { n:'Cobra Two-Way LMR',           spend:4129.00,  rev:9804.73,   imp:642209,   clicks:2937,  orders:27,   roas:2.37,  ctr:0.457, budget:360 },
+    { n:'Escort Dash Cams',            spend:53.40,    rev:718.19,    imp:15511,    clicks:95,    orders:7,    roas:13.45, ctr:0.612, budget:35 },
+  ],
+  campaigns: [
+    { n:'CA | Cobra | SP | Auto | Radar Detectors',        t:'SP',  spend:7117.53,  rev:132915.21, roas:18.67, ctr:1.655, cpc:0.86, orders:874, budget:500 },
+    { n:'CA | Escort | SP | BR | Radar Detectors',         t:'SP',  spend:2167.73,  rev:114052.91, roas:52.61, ctr:0.807, cpc:0.81, orders:273, budget:250 },
+    { n:'CA | Cobra | SP | NB | CB Radios',                t:'SP',  spend:10758.81, rev:97987.47,  roas:9.11,  ctr:1.243, cpc:0.92, orders:761, budget:1000 },
+    { n:'CA | Escort | SP | NB | Radar Detectors',         t:'SP',  spend:2806.06,  rev:93264.46,  roas:33.24, ctr:0.761, cpc:0.77, orders:230, budget:250 },
+    { n:'CA | Cobra | SP | BR | CB Radios',                t:'SP',  spend:3848.18,  rev:90099.11,  roas:23.41, ctr:0.939, cpc:0.78, orders:573, budget:500 },
+    { n:'CA | Escort | SP | Auto | Radar Detectors',       t:'SP',  spend:2810.89,  rev:78690.78,  roas:27.99, ctr:0.815, cpc:0.95, orders:233, budget:250 },
+    { n:'CA | Cobra | SP | PDP Defense | CB Radios',       t:'SP',  spend:4291.63,  rev:52544.09,  roas:12.24, ctr:1.739, cpc:0.97, orders:387, budget:500 },
+    { n:'CA | Cobra | SP | NB | Marine Radios',            t:'SP',  spend:4996.18,  rev:49912.84,  roas:9.99,  ctr:0.707, cpc:1.23, orders:352, budget:500 },
+    { n:'CA | Cobra | SP | PDP Defense | Marine Radios',   t:'SP',  spend:2673.57,  rev:45684.39,  roas:17.09, ctr:1.860, cpc:1.25, orders:323, budget:300 },
+    { n:'CA | Escort | SP | PDP Defense | Radar Detectors',t:'SP',  spend:541.92,   rev:45543.73,  roas:84.04, ctr:2.285, cpc:0.59, orders:91,  budget:100 },
+    { n:'CA | Escort | SB | Category | Store Spotlight',   t:'SB2', spend:656.69,   rev:44005.84,  roas:67.01, ctr:0.670, cpc:0.51, orders:208, budget:110 },
+    { n:'CA | Escort | SB | BR | Radar Detectors',         t:'SB2', spend:706.58,   rev:39102.73,  roas:55.34, ctr:0.453, cpc:1.14, orders:85,  budget:100 },
+    { n:'CA | Cobra | SB | NB | CB Radios',                t:'SB2', spend:3870.66,  rev:35746.85,  roas:9.24,  ctr:1.112, cpc:1.10, orders:223, budget:500 },
+    { n:'CA | Escort | SP | BR | Radar Accessories',       t:'SP',  spend:1023.62,  rev:32551.78,  roas:31.80, ctr:0.567, cpc:0.89, orders:415, budget:145 },
+    { n:'CA | Cobra | SP | Auto | Two-Way Radios: FRS',    t:'SP',  spend:6240.94,  rev:29240.98,  roas:4.69,  ctr:0.368, cpc:1.25, orders:221, budget:750 },
+    { n:'CA | SP | Auto | Radar Accessories',              t:'SP',  spend:768.86,   rev:29193.08,  roas:37.97, ctr:0.527, cpc:0.50, orders:397, budget:100 },
+    { n:'CA | Cobra | SP | PDP Defense | Two-Way FRS',     t:'SP',  spend:1955.80,  rev:28752.75,  roas:14.70, ctr:2.406, cpc:1.43, orders:170, budget:250 },
+    { n:'CA | Cobra | SP | Auto | AMZ B2B | CB Radios',    t:'SP',  spend:488.46,   rev:27835.73,  roas:56.99, ctr:1.100, cpc:0.78, orders:106, budget:100 },
+    { n:'CA | Cobra | SP | Auto | Marine Radios',          t:'SP',  spend:2779.09,  rev:24537.62,  roas:8.83,  ctr:0.600, cpc:1.20, orders:166, budget:300 },
+    { n:'CA | Cobra | SD | VRM | CB Radios',               t:'SD',  spend:1200.00,  rev:8000.00,   roas:6.67,  ctr:0.478, cpc:0.53, orders:55,  budget:100 },
+  ],
+  topTerms: [
+    { term:'cb radio',                         spend:4076.95, rev:43491.53, roas:10.67, clicks:3474, t:'SP' },
+    { term:'radar detector',                   spend:2652.63, rev:38744.90, roas:14.61, clicks:2772, t:'SP' },
+    { term:'cobra cb radio',                   spend:1447.20, rev:37540.13, roas:25.94, clicks:1497, t:'SP' },
+    { term:'b0fs9qf8kj (ASIN)',                spend:1919.79, rev:33666.90, roas:17.54, clicks:1422, t:'SP' },
+    { term:'cb radio (SB)',                    spend:2165.88, rev:28318.49, roas:13.07, clicks:1881, t:'SB' },
+    { term:'radar detector (v2)',              spend:851.71,  rev:24287.24, roas:28.52, clicks:1102, t:'SP' },
+    { term:'escort redline 360c',              spend:137.85,  rev:20607.80, roas:149.49,clicks:189,  t:'SP' },
+    { term:'radar detectors for cars',         spend:895.15,  rev:20506.09, roas:22.91, clicks:947,  t:'SP' },
+    { term:'cobra radar detector',             spend:487.63,  rev:19140.34, roas:39.25, clicks:919,  t:'SP' },
+    { term:'radar detectors for cars (v2)',    spend:429.65,  rev:17042.58, roas:39.67, clicks:573,  t:'SP' },
+    { term:'cobra 29 ltd classic cb radio',    spend:207.13,  rev:16666.20, roas:80.46, clicks:353,  t:'SP' },
+    { term:'b0ck3kw2x2 (ASIN)',               spend:206.39,  rev:15861.11, roas:76.85, clicks:356,  t:'SP' },
+    { term:'escort redline 360c (v2)',         spend:177.64,  rev:15336.15, roas:86.33, clicks:216,  t:'SP' },
+    { term:'redline 360c radar detector',      spend:181.60,  rev:15329.20, roas:84.41, clicks:188,  t:'SP' },
+    { term:'b0bvgtzclb (ASIN)',               spend:960.59,  rev:14811.30, roas:15.42, clicks:847,  t:'SP' },
+  ],
+  wasteTerms: [
+    { term:'gmrs radio',                 spend:100.92, clicks:72, t:'SP' },
+    { term:'escort max 360',             spend:77.69,  clicks:49, t:'SB' },
+    { term:'b087kd9wlr',                 spend:71.83,  clicks:76, t:'SP' },
+    { term:'police radar detector',      spend:67.47,  clicks:47, t:'SP' },
+    { term:'dash cam front and rear',    spend:63.30,  clicks:26, t:'SB' },
+    { term:'dash camera',                spend:62.25,  clicks:38, t:'SB' },
+    { term:'long range walkie talkies',  spend:62.20,  clicks:30, t:'SB' },
+    { term:'long distance walkie talkies',spend:60.07, clicks:47, t:'SP' },
+    { term:'b0794h67jp',                 spend:58.90,  clicks:54, t:'SP' },
+    { term:'car inverter',               spend:58.12,  clicks:34, t:'SB' },
+    { term:'long distance walkie talkie',spend:56.01,  clicks:29, t:'SP' },
+    { term:'cop radar detector',         spend:54.98,  clicks:82, t:'SP' },
+    { term:'gmrs',                       spend:54.90,  clicks:50, t:'SP' },
+    { term:'handheld marine radio',      spend:53.99,  clicks:35, t:'SP' },
+    { term:'walkie talkie 5000 miles',   spend:48.03,  clicks:18, t:'SP' },
+  ],
+  products: [
+    { asin:'B0BVGTZCLB', rev:205938.69, roas:16.43, spend:12533.90, orders:1259, cvr:0.1034, imp:1103685, clicks:12172, acos:0.0609 },
+    { asin:'B0FTHYRWD7', rev:76495.98,  roas:79.96, spend:956.67,   orders:147,  cvr:0.1279, imp:171306,  clicks:1149,  acos:0.0125 },
+    { asin:'B0FGDWPKK2', rev:54053.02,  roas:35.90, spend:1505.85,  orders:114,  cvr:0.0607, imp:263194,  clicks:1877,  acos:0.0279 },
+    { asin:'B09PDSVXXR', rev:52682.31,  roas:15.50, spend:3398.60,  orders:188,  cvr:0.0822, imp:330755,  clicks:2288,  acos:0.0645 },
+    { asin:'B0GS3VVPPR', rev:50970.20,  roas:20.38, spend:2500.44,  orders:310,  cvr:0.1113, imp:198904,  clicks:2786,  acos:0.0490 },
+    { asin:'B0C5BYD26B', rev:48437.24,  roas:44.16, spend:1096.78,  orders:127,  cvr:0.1016, imp:141313,  clicks:1250,  acos:0.0226 },
+    { asin:'B0794H67JP', rev:48069.97,  roas:12.38, spend:3882.61,  orders:406,  cvr:0.0720, imp:595079,  clicks:5636,  acos:0.0808 },
+    { asin:'B0FS97YWS9', rev:45316.55,  roas:16.07, spend:2819.95,  orders:313,  cvr:0.1323, imp:193272,  clicks:2366,  acos:0.0622 },
+    { asin:'B0FGDS7892', rev:43551.85,  roas:27.56, spend:1580.18,  orders:76,   cvr:0.0393, imp:133807,  clicks:1934,  acos:0.0363 },
+    { asin:'B0FS9QF8KJ', rev:32903.72,  roas:7.17,  spend:4592.27,  orders:281,  cvr:0.0753, imp:599771,  clicks:3730,  acos:0.1395 },
+    { asin:'B0FTHXDF7Q', rev:31523.96,  roas:46.15, spend:683.03,   orders:65,   cvr:0.0726, imp:99329,   clicks:895,   acos:0.0217 },
+    { asin:'B0FTHNZN7Q', rev:31211.99,  roas:25.72, spend:1213.76,  orders:125,  cvr:0.0885, imp:263603,  clicks:1412,  acos:0.0389 },
+    { asin:'B0GP93R9MC', rev:28521.66,  roas:18.45, spend:1545.99,  orders:161,  cvr:0.0898, imp:36541,   clicks:1792,  acos:0.0542 },
+    { asin:'B0BVGX8HFJ', rev:27971.41,  roas:5.98,  spend:4681.25,  orders:296,  cvr:0.0415, imp:1330939, clicks:7137,  acos:0.1674 },
+    { asin:'B0FS98NXGN', rev:27023.37,  roas:16.15, spend:1672.78,  orders:166,  cvr:0.1149, imp:164230,  clicks:1445,  acos:0.0619 },
+  ]
+};
+
+// ─── HELPERS ────────────────────────────────────────────────
+const fmt = (n,d=0) => n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const $D = n => '$'+fmt(n);
+const $K = n => '$'+(n/1000).toFixed(1)+'K';
+const $M = n => '$'+(n/1000000).toFixed(2)+'M';
+const Rx = n => n.toFixed(2)+'×';
+const roasColor = r => r>=20?'#00C9A7':r>=10?'#F5A623':r>=5?'#4A8FE7':'#E05252';
+const roasClass = r => r>=20?'rh':r>=10?'rm':'rl';
+const badgeCls  = t => t==='SP'?'b-sp':t==='SB2'?'b-sb':'b-sd';
+const badgeLbl  = t => t==='SB2'?'SB':t;
+
+const PAL = ['#00B5A5','#4A8FE7','#F5A623','#E05252','#a78bfa','#34d399','#fb923c','#60a5fa','#f472b6','#94a3b8','#fbbf24','#2dd4bf','#c084fc'];
+
+Chart.defaults.color = 'rgba(126,144,168,0.9)';
+Chart.defaults.font.family = 'Inter';
+const GC = 'rgba(255,255,255,0.06)';
+
+// ─── NAVIGATION ─────────────────────────────────────────────
+function go(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ─── CHARTS ─────────────────────────────────────────────────
+// Revenue by type
+new Chart(document.getElementById('c-typeRev'),{
+  type:'bar',
+  data:{ labels:D.types.map(t=>t.t), datasets:[{ data:D.types.map(t=>t.rev), backgroundColor:PAL, borderRadius:6, borderSkipped:false }] },
+  options:{ responsive:true, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>' '+$K(c.raw)}}},
+    scales:{ y:{grid:{color:GC},ticks:{callback:v=>$K(v)}}, x:{grid:{display:false}} } }
+});
+
+new Chart(document.getElementById('c-typeROAS'),{
+  type:'bar',
+  data:{ labels:D.types.map(t=>t.t), datasets:[{ data:D.types.map(t=>+(t.rev/t.spend).toFixed(2)), backgroundColor:D.types.map(t=>roasColor(t.rev/t.spend)), borderRadius:6, borderSkipped:false }] },
+  options:{ responsive:true, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>' '+c.raw+'×'}}},
+    scales:{ y:{grid:{color:GC},ticks:{callback:v=>v+'×'}}, x:{grid:{display:false}} } }
+});
+
+new Chart(document.getElementById('c-portBar'),{
+  type:'bar', indexAxis:'y',
+  data:{ labels:D.portfolios.map(p=>p.n.length>24?p.n.slice(0,24)+'…':p.n),
+    datasets:[
+      { label:'Revenue', data:D.portfolios.map(p=>p.rev), backgroundColor:'rgba(0,201,167,0.7)', borderRadius:4, borderSkipped:false },
+      { label:'Spend',   data:D.portfolios.map(p=>p.spend), backgroundColor:'rgba(0,181,165,0.35)', borderRadius:4, borderSkipped:false }
+    ] },
+  options:{ responsive:true, plugins:{legend:{position:'top',labels:{boxWidth:10}}, tooltip:{callbacks:{label:c=>' '+$K(c.raw)}}},
+    scales:{ x:{grid:{color:GC},ticks:{callback:v=>$K(v)}}, y:{grid:{display:false},ticks:{font:{size:10}}} } }
+});
+
+new Chart(document.getElementById('c-spendDonut'),{
+  type:'doughnut',
+  data:{ labels:D.types.map(t=>t.t), datasets:[{ data:D.types.map(t=>t.spend), backgroundColor:PAL, borderWidth:0, hoverOffset:6 }] },
+  options:{ cutout:'62%', plugins:{legend:{position:'bottom',labels:{boxWidth:10}}, tooltip:{callbacks:{label:c=>' '+$K(c.raw)}}} }
+});
+
+// Campaign charts
+const top12 = D.campaigns.slice(0,12);
+new Chart(document.getElementById('c-campRev'),{
+  type:'bar', indexAxis:'y',
+  data:{ labels:top12.map(c=>c.n.split('|').slice(-1)[0].trim().slice(0,26)),
+    datasets:[{ data:top12.map(c=>c.rev), backgroundColor:top12.map(c=>roasColor(c.roas)), borderRadius:4, borderSkipped:false }] },
+  options:{ responsive:true, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>' '+$K(c.raw)}}},
+    scales:{ x:{grid:{color:GC},ticks:{callback:v=>$K(v)}}, y:{grid:{display:false},ticks:{font:{size:10}}} } }
+});
+
+new Chart(document.getElementById('c-bubble'),{
+  type:'bubble',
+  data:{ datasets:[{ data:D.campaigns.filter(c=>c.rev>0).map(c=>({x:c.spend,y:c.roas,r:Math.max(4,Math.sqrt(c.orders/3))})),
+    backgroundColor:D.campaigns.filter(c=>c.rev>0).map(c=>roasColor(c.roas)+'aa'),
+    borderColor:D.campaigns.filter(c=>c.rev>0).map(c=>roasColor(c.roas)), borderWidth:1 }] },
+  options:{ responsive:true, plugins:{legend:{display:false}, tooltip:{callbacks:{label:(ctx)=>{
+    const c=D.campaigns.filter(x=>x.rev>0)[ctx.dataIndex];
+    return[c.n.slice(0,40),'Spend: '+$K(c.spend),'ROAS: '+Rx(c.roas),'Revenue: '+$K(c.rev)];
+  }}}},
+    scales:{ x:{grid:{color:GC},title:{display:true,text:'Spend ($)',color:'#7E90A8'},ticks:{callback:v=>$K(v)}},
+             y:{grid:{color:GC},title:{display:true,text:'ROAS',color:'#7E90A8'},ticks:{callback:v=>v+'×'}} } }
+});
+
+// Search term charts
+new Chart(document.getElementById('c-termRev'),{
+  type:'bar', indexAxis:'y',
+  data:{ labels:D.topTerms.slice(0,10).map(t=>t.term.slice(0,22)),
+    datasets:[{ data:D.topTerms.slice(0,10).map(t=>t.rev), backgroundColor:D.topTerms.slice(0,10).map(t=>roasColor(t.roas)), borderRadius:4, borderSkipped:false }] },
+  options:{ responsive:true, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>' '+$K(c.raw)}}},
+    scales:{ x:{grid:{color:GC},ticks:{callback:v=>$K(v)}}, y:{grid:{display:false},ticks:{font:{size:10}}} } }
+});
+
+new Chart(document.getElementById('c-wasteSpend'),{
+  type:'bar', indexAxis:'y',
+  data:{ labels:D.wasteTerms.slice(0,10).map(t=>t.term.slice(0,22)),
+    datasets:[{ data:D.wasteTerms.slice(0,10).map(t=>t.spend), backgroundColor:'rgba(224,82,82,0.65)', borderRadius:4, borderSkipped:false }] },
+  options:{ responsive:true, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>' $'+c.raw.toFixed(2)}}},
+    scales:{ x:{grid:{color:GC},ticks:{callback:v=>'$'+v}}, y:{grid:{display:false},ticks:{font:{size:10}}} } }
+});
+
+// Product charts
+new Chart(document.getElementById('c-prodRev'),{
+  type:'bar', indexAxis:'y',
+  data:{ labels:D.products.slice(0,10).map(p=>p.asin),
+    datasets:[{ data:D.products.slice(0,10).map(p=>p.rev), backgroundColor:D.products.slice(0,10).map(p=>roasColor(p.roas)), borderRadius:4, borderSkipped:false }] },
+  options:{ responsive:true, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>' '+$K(c.raw)}}},
+    scales:{ x:{grid:{color:GC},ticks:{callback:v=>$K(v)}}, y:{grid:{display:false},ticks:{font:{size:11}}} } }
+});
+
+const prodByROAS = [...D.products].sort((a,b)=>b.roas-a.roas).slice(0,10);
+new Chart(document.getElementById('c-prodROAS'),{
+  type:'bar', indexAxis:'y',
+  data:{ labels:prodByROAS.map(p=>p.asin),
+    datasets:[{ data:prodByROAS.map(p=>p.roas), backgroundColor:prodByROAS.map(p=>roasColor(p.roas)), borderRadius:4, borderSkipped:false }] },
+  options:{ responsive:true, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>' '+c.raw+'×'}}},
+    scales:{ x:{grid:{color:GC},ticks:{callback:v=>v+'×'}}, y:{grid:{display:false},ticks:{font:{size:11}}} } }
+});
+
+// Funnel type chart
+new Chart(document.getElementById('c-funnelType'),{
+  type:'bar',
+  data:{ labels:D.types.map(t=>t.t), datasets:[
+    { label:'CTR %', data:D.types.map(t=>+(t.clicks/t.imp*100).toFixed(3)), backgroundColor:'rgba(0,181,165,0.7)', borderRadius:4, borderSkipped:false },
+    { label:'CVR %', data:D.types.map(t=>+(t.orders/t.clicks*100).toFixed(2)), backgroundColor:'rgba(0,201,167,0.45)', borderRadius:4, borderSkipped:false }
+  ] },
+  options:{ responsive:true, plugins:{legend:{position:'top',labels:{boxWidth:10}}, tooltip:{callbacks:{label:c=>' '+c.raw.toFixed(3)+'%'}}},
+    scales:{ y:{grid:{color:GC},ticks:{callback:v=>v+'%'}}, x:{grid:{display:false}} } }
+});
+
+// Portfolio CVR
+const cvrs = D.portfolios.map(p=>+(p.orders/p.clicks*100).toFixed(2));
+new Chart(document.getElementById('c-portCVR'),{
+  type:'bar', indexAxis:'y',
+  data:{ labels:D.portfolios.map(p=>p.n.length>20?p.n.slice(0,20)+'…':p.n),
+    datasets:[{ data:cvrs, backgroundColor:cvrs.map(v=>v>5?'rgba(0,201,167,0.7)':'rgba(245,166,35,0.7)'), borderRadius:4, borderSkipped:false }] },
+  options:{ responsive:true, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>' '+c.raw.toFixed(2)+'%'}}},
+    scales:{ x:{grid:{color:GC},ticks:{callback:v=>v+'%'}}, y:{grid:{display:false},ticks:{font:{size:10}}} } }
+});
+
+// Pacing ROAS
+new Chart(document.getElementById('c-pacingROAS'),{
+  type:'bar', indexAxis:'y',
+  data:{ labels:D.portfolios.map(p=>p.n.length>22?p.n.slice(0,22)+'…':p.n),
+    datasets:[{ data:D.portfolios.map(p=>p.roas), backgroundColor:D.portfolios.map(p=>roasColor(p.roas)), borderRadius:4, borderSkipped:false }] },
+  options:{ responsive:true, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>' '+c.raw+'×'}}},
+    scales:{ x:{grid:{color:GC},ticks:{callback:v=>v+'×'}}, y:{grid:{display:false},ticks:{font:{size:10}}} } }
+});
+
+new Chart(document.getElementById('c-pacingBubble'),{
+  type:'bubble',
+  data:{ datasets:D.portfolios.map((p,i)=>({ label:p.n.slice(0,20),
+    data:[{x:p.spend,y:p.rev,r:Math.max(5,Math.sqrt(p.orders/5))}],
+    backgroundColor:PAL[i%PAL.length]+'aa', borderColor:PAL[i%PAL.length], borderWidth:1.5 })) },
+  options:{ responsive:true, plugins:{legend:{position:'right',labels:{boxWidth:10,font:{size:10}}}, tooltip:{callbacks:{label:ctx=>{
+    const p=D.portfolios[ctx.datasetIndex];
+    return[p.n,'Spend: '+$K(p.spend),'Revenue: '+$K(p.rev),'ROAS: '+Rx(p.roas)];
+  }}}},
+    scales:{ x:{grid:{color:GC},title:{display:true,text:'Spend ($)',color:'#7E90A8'},ticks:{callback:v=>$K(v)}},
+             y:{grid:{color:GC},title:{display:true,text:'Revenue ($)',color:'#7E90A8'},ticks:{callback:v=>$K(v)}} } }
+});
+
+// Quadrant
+new Chart(document.getElementById('c-quadrant'),{
+  type:'bubble',
+  data:{ datasets:D.portfolios.map((p,i)=>({ label:p.n.slice(0,22),
+    data:[{x:p.spend,y:p.roas,r:Math.max(5,Math.sqrt(p.rev/5000))}],
+    backgroundColor:PAL[i%PAL.length]+'bb', borderColor:PAL[i%PAL.length], borderWidth:1.5 })) },
+  options:{ responsive:true, plugins:{legend:{position:'right',labels:{boxWidth:10,font:{size:10}}}, tooltip:{callbacks:{label:ctx=>{
+    const p=D.portfolios[ctx.datasetIndex];
+    return[p.n,'Spend: '+$K(p.spend),'ROAS: '+Rx(p.roas),'Revenue: '+$K(p.rev)];
+  }}}},
+    scales:{ x:{grid:{color:GC},title:{display:true,text:'Ad Spend ($)',color:'#7E90A8'},ticks:{callback:v=>$K(v)}},
+             y:{grid:{color:GC},title:{display:true,text:'ROAS',color:'#7E90A8'},ticks:{callback:v=>v+'×'}} } }
+});
+
+// ─── TABLES ─────────────────────────────────────────────────
+// Campaign table
+function renderCamp(data) {
+  document.getElementById('campBody').innerHTML = data.map(c=>`<tr data-type="${c.t}" data-roas="${c.roas}">
+    <td style="max-width:280px;overflow:hidden;text-overflow:ellipsis" title="${c.n}">${c.n}</td>
+    <td><span class="badge ${badgeCls(c.t)}">${badgeLbl(c.t)}</span></td>
+    <td class="num">${$D(c.spend)}</td>
+    <td class="num">${$D(c.rev)}</td>
+    <td class="num ${roasClass(c.roas)}">${Rx(c.roas)}</td>
+    <td class="num">${c.ctr.toFixed(3)}%</td>
+    <td class="num">$${c.cpc.toFixed(2)}</td>
+    <td class="num">${fmt(c.orders)}</td>
+    <td class="num">${$D(c.budget)}</td>
+  </tr>`).join('');
+}
+renderCamp(D.campaigns);
+
+function filterCamp() {
+  const q=document.getElementById('campQ').value.toLowerCase();
+  const ty=document.getElementById('campType').value;
+  const rf=document.getElementById('campROAS').value;
+  renderCamp(D.campaigns.filter(c=>{
+    if(q && !c.n.toLowerCase().includes(q)) return false;
+    if(ty && !c.t.startsWith(ty)) return false;
+    if(rf==='high' && c.roas<20) return false;
+    if(rf==='med' && (c.roas<5||c.roas>=20)) return false;
+    if(rf==='low' && c.roas>=5) return false;
+    return true;
+  }));
+}
+
+// Search term tables
+document.getElementById('topTermsBody').innerHTML = D.topTerms.map(t=>`<tr>
+  <td>${t.term}</td>
+  <td><span class="badge ${badgeCls(t.t)}">${badgeLbl(t.t)}</span></td>
+  <td class="num">${$D(t.rev)}</td>
+  <td class="num ${roasClass(t.roas)}">${Rx(t.roas)}</td>
+  <td class="num">${$D(t.spend)}</td>
+</tr>`).join('');
+
+document.getElementById('wasteTermsBody').innerHTML = D.wasteTerms.map(t=>`<tr>
+  <td>${t.term}</td>
+  <td><span class="badge ${badgeCls(t.t)}">${badgeLbl(t.t)}</span></td>
+  <td class="num rl">${$D(t.spend)}</td>
+  <td class="num">${fmt(t.clicks)}</td>
+</tr>`).join('');
+
+// Product table
+document.getElementById('prodBody').innerHTML = D.products.map(p=>`<tr>
+  <td><span style="font-family:var(--mono);font-size:0.73rem">${p.asin}</span></td>
+  <td class="num">${$D(p.rev)}</td>
+  <td class="num ${roasClass(p.roas)}">${Rx(p.roas)}</td>
+  <td class="num">${$D(p.spend)}</td>
+  <td class="num">${fmt(p.orders)}</td>
+  <td class="num">${(p.cvr*100).toFixed(2)}%</td>
+  <td class="num">${fmt(p.imp)}</td>
+  <td class="num">${fmt(p.clicks)}</td>
+  <td class="num ${p.acos<0.1?'rh':p.acos<0.15?'rm':'rl'}">${(p.acos*100).toFixed(2)}%</td>
+</tr>`).join('');
+
+// Pacing list
+document.getElementById('pacingList').innerHTML = D.portfolios.map(p=>{
+  const on=p.roas>=10,watch=p.roas>=5&&p.roas<10;
+  const sc=on?'ps-on':watch?'ps-watch':'ps-low';
+  const sl=on?'On Track ✓':watch?'Watch ⚠':'Under-performing ✗';
+  return`<div class="pacing-row">
+    <div class="pacing-name">${p.n.slice(0,30)}</div>
+    <div class="pacing-roas ${roasClass(p.roas)}">${Rx(p.roas)}</div>
+    <div class="pacing-status ${sc}">${sl}</div>
+  </div>`;
+}).join('');
+
+// ─── TABLE SORT ──────────────────────────────────────────────
+function sortT(id,col) {
+  const tbl=document.getElementById(id);
+  const tb=tbl.querySelector('tbody');
+  const rows=[...tb.querySelectorAll('tr')];
+  const dir=tbl.dataset.dir==='asc'?-1:1; tbl.dataset.dir=dir===1?'asc':'desc';
+  rows.sort((a,b)=>{
+    const av=a.cells[col]?.innerText.replace(/[$,×%✓✗⚠]/g,'').trim()||'';
+    const bv=b.cells[col]?.innerText.replace(/[$,×%✓✗⚠]/g,'').trim()||'';
+    const an=parseFloat(av),bn=parseFloat(bv);
+    if(!isNaN(an)&&!isNaN(bn)) return dir*(an-bn);
+    return dir*av.localeCompare(bv);
+  });
+  rows.forEach(r=>tb.appendChild(r));
+}
+</script>
+</body>
+</html>
